@@ -146,6 +146,65 @@
           "label": "USCCB｜路加福音21章及註釋",
           "url": "https://bible.usccb.org/bible/luke/21"
         }
+      ],
+      "cards": [
+        {
+          "title": "戰火前的陶片書信",
+          "era": "公元前六世紀初",
+          "place": "猶大・拉吉",
+          "kind": "文物影像・歷史出版圖版",
+          "image": "./photos/daily/lachish-letter.jpg",
+          "alt": "拉吉書信第四號陶片，黑白圖版顯示陶片上的古希伯來文墨跡。",
+          "width": 1041,
+          "height": 1400,
+          "caption": "拉吉書信第四號。陶片上的軍事通信，留下猶大末期局勢緊迫的片段。",
+          "credit": "Wellcome Collection",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lachish,Tell_ed_Duweir,_Letter_4_Wellcome_L0005980.jpg",
+          "license": "CC BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "observe": "留意陶片上的墨跡：這是猶大末期軍事通信的實物，幫助我們理解戰爭如何切斷城市的日常聯繫。",
+          "caveat": "出土於拉吉，並非耶路撒冷聖殿遺物；不能以此證明詩79每項描述。",
+          "researchUrl": "https://jjar.huji.ac.il/sites/default/files/jjar/files/jjar_7_-_5_begin_-_lachish_letter_4.pdf",
+          "paragraphIndex": 0
+        },
+        {
+          "title": "帝國把戰役刻成自己的故事",
+          "era": "公元前七世紀；照片刊於1924年",
+          "place": "芝加哥・東方研究所藏稜柱",
+          "kind": "文物歷史照片",
+          "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/The_Oriental_Institute_Prism_of_Sennacherib.jpg/960px-The_Oriental_Institute_Prism_of_Sennacherib.jpg",
+          "width": 960,
+          "height": 1440,
+          "alt": "六面燒土稜柱，上面密布楔形文字。",
+          "caption": "芝加哥藏西拿基立稜柱；照片出自1924年《The Annals of Sennacherib》。",
+          "credit": "佚名／The Annals of Sennacherib（1924）",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Oriental_Institute_Prism_of_Sennacherib.jpg",
+          "license": "公有領域",
+          "licenseUrl": "https://commons.wikimedia.org/wiki/File:The_Oriental_Institute_Prism_of_Sennacherib.jpg#Licensing",
+          "observe": "留意密集的楔形文字：帝國不只用軍隊控制地方，也以王室記錄塑造勝利的記憶，幫助理解彌5:1的圍城壓力。",
+          "caveat": "這是芝加哥藏本，並非正文所述以色列博物館藏本；同類王室銘文不能證明領袖被杖擊臉的個別事件。",
+          "researchUrl": "https://isac-idb-static.uchicago.edu/multimedia/326168/misc-highlights.pdf",
+          "paragraphIndex": 1
+        },
+        {
+          "title": "由橄欖山望向聖殿山",
+          "era": "2013年11月30日攝",
+          "place": "耶路撒冷・橄欖山",
+          "kind": "地理實景",
+          "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/View_of_the_Temple_Mount_from_the_Mount_of_Olives.jpg/1280px-View_of_the_Temple_Mount_from_the_Mount_of_Olives.jpg",
+          "width": 1280,
+          "height": 853,
+          "alt": "由橄欖山眺望耶路撒冷聖殿山與今日圓頂清真寺。",
+          "caption": "從橄欖山眺望聖殿山；保留原圖，僅縮放顯示。",
+          "credit": "Askii／Wikimedia Commons",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:View_of_the_Temple_Mount_from_the_Mount_of_Olives.jpg",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+          "observe": "留意城外山坡與城內聖殿山的相對位置，想像路21:37–38所述白天教導、夜間出城的移動節奏。",
+          "caveat": "照片呈現今日地貌與後世建築；金色圓頂並非耶穌時代聖殿，照片不能重建祂的住宿位置或行走路線。",
+          "researchUrl": "https://rcuv.hkbs.org.hk/RCUV1/LUK/21/",
+          "paragraphIndex": 4
+        }
       ]
     },
     {

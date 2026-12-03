@@ -261,8 +261,40 @@ function render(entry) {
   article.append(readings);
   if (questions) article.append(renderSection(questions));
   article.append(...entry.sections.filter(s => s.id !== 'questions').map(renderSection));
+  const modeNav = element('nav', '', 'reading-modes');
+  modeNav.setAttribute('aria-label', '閱讀方式');
+  const studyLink = element('a', '逐項研讀'); studyLink.href = '#readings';
+  const devotionLink = element('a', '整合靈修'); devotionLink.href = '#devotional';
+  modeNav.append(studyLink, devotionLink);
+  const devotion = element('article', '', 'devotional-article');
+  devotion.id = 'devotional'; devotion.tabIndex = -1;
+  if (entry.devotional?.paragraphs?.length) {
+    devotion.append(element('p', '把經文讀進生活', 'eyebrow'),
+      element('h2', entry.devotional.title),
+      element('p', entry.devotional.subtitle, 'devotional-subtitle'));
+    for (const text of entry.devotional.paragraphs) devotion.append(element('p', text));
+    const sources = element('details', '', 'section-sources');
+    sources.append(element('summary', '經文、圖片與研究來源'));
+    const list = element('ul', '', 'links');
+    const seen = new Set();
+    for (const link of [...entry.readings.map(r => ({label:r.ref,url:r.url})),
+      ...entry.sections.flatMap(s => s.links ?? [])]) {
+      if (seen.has(link.url)) continue;
+      seen.add(link.url); const li = element('li');
+      li.append(external(link.label,link.url)); list.append(li);
+    }
+    sources.append(list); devotion.append(sources);
+  } else devotion.append(element('h2', '整合靈修'), element('p', '這篇研讀的整合靈修尚未刊登，可先閱讀逐項研讀。'));
+  function setReadingMode() {
+    const active = location.hash === '#devotional';
+    devotion.hidden = !active; article.hidden = active; navigation.hidden = active;
+    studyLink.toggleAttribute('aria-current', !active);
+    devotionLink.toggleAttribute('aria-current', active);
+  }
+  window.addEventListener('hashchange', setReadingMode);
+  setReadingMode();
   daily.replaceChildren(song(entry.opening, '安靜 · 泰澤短誦', 'daily-opening'),
-    header, navigation, article, song(entry.closing, '回應 · 詩歌', 'daily-end'));
+    header, modeNav, navigation, article, devotion, song(entry.closing, '回應 · 詩歌', 'daily-end'));
   revealSection(location.hash.slice(1))?.scrollIntoView();
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {

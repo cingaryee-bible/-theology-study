@@ -101,6 +101,46 @@
           "label": "早期基督教書信｜帖撒羅尼迦前書1章及註釋",
           "url": "https://bible.usccb.org/bible/1thessalonians/1"
         }
+      ],
+      "cards": [
+        {
+          "title": "農作月份刻在石上",
+          "era": "鐵器時代；一般定年約公元前十世紀",
+          "place": "基色出土・伊斯坦堡考古博物館藏",
+          "kind": "文物實拍",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Gezer_calendar_in_Istanbul.jpg",
+          "width": 1257,
+          "height": 2348,
+          "alt": "博物館展示的基色曆石板及說明牌，石面可見古代文字。",
+          "caption": "基色曆與館內說明牌，2014年攝；原圖未裁切。",
+          "credit": "oncenawhile／Wikimedia Commons",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gezer_calendar_in_Istanbul.jpg",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "observe": "留意短短幾行銘文如何按農事劃分年歲。這種以收成與耕作安排生活的物質背景，幫助理解詩85:12的土產及何6:3的春雨為何如此具體。",
+          "caveat": "此石板早於何西阿，也不是詩85的寫作證據；不能證明個別降雨或經文事件，文字語言與用途仍有學術討論。",
+          "researchUrl": "https://commons.wikimedia.org/wiki/File:Gezer_calendar_in_Istanbul.jpg",
+          "paragraphIndex": 1
+        },
+        {
+          "title": "在真實城市裏持守信仰",
+          "era": "羅馬時代遺址；2013年攝",
+          "place": "希臘・帖撒羅尼迦",
+          "kind": "考古遺址實景",
+          "image": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Thessaloniki_Roman_Forum.jpg",
+          "width": 1600,
+          "height": 1200,
+          "alt": "帖撒羅尼迦羅馬廣場遺址，包含石柱、台階和發掘區。",
+          "caption": "帖撒羅尼迦羅馬廣場遺址；原圖未裁切。",
+          "credit": "Evilemperorzorg／Wikimedia Commons",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Thessaloniki_Roman_Forum.jpg",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+          "observe": "留意公共廣場與周邊城市的連續性。帖前1:6、9的歸信發生在有公共生活和社群關係的城市中，並非與日常世界隔離的內心決定。",
+          "caveat": "今日可見建築包含保羅之後的發展；照片不能定位耶孫被帶見官的地方，也不能重建保羅當日眼前景象。",
+          "researchUrl": "https://bible.usccb.org/bible/acts/17",
+          "paragraphIndex": 3
+        }
       ]
     },
     {

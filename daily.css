@@ -149,3 +149,15 @@ body:has(.daily){--paper:#f7f8f5;--card:#fff;--line:#dce3dc;--muted:#526157;back
   .image-dialog>img{max-height:65dvh}
 }
 @media(prefers-reduced-motion:no-preference){.daily-panel>summary,.daily-subnav a{transition:background-color .15s ease,color .15s ease}}
+
+/* Two complementary ways to read the same daily study. */
+.reading-modes{display:flex;gap:8px;margin:0 0 24px;padding:5px;background:#e8eee7;border-radius:14px;width:fit-content}
+.reading-modes a{display:block;padding:10px 22px;min-height:44px;border-radius:10px;color:var(--pine);text-decoration:none}
+.reading-modes a[aria-current]{background:var(--pine);color:#fff}
+.daily [hidden]{display:none!important}
+.devotional-article{max-width:720px;margin:0 auto;padding:32px 36px;background:#fffdf8;border:1px solid #e5dfd1;border-radius:16px;line-height:2.15;scroll-margin-top:20px}
+.devotional-article h2{font-size:1.8rem;color:var(--pine);margin:0 0 12px}
+.devotional-subtitle{color:var(--muted);padding-bottom:24px;border-bottom:1px solid var(--line);margin-bottom:30px}
+.devotional-article>p{margin-bottom:1.6em}
+.devotional-article>p:last-of-type{padding:22px;background:#edf3e9;border-radius:12px}
+@media(max-width:600px){.devotional-article{padding:24px 20px}.reading-modes{width:100%}.reading-modes a{flex:1;text-align:center;padding-inline:14px}}

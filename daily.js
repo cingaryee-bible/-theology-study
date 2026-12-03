@@ -272,6 +272,10 @@ function render(entry) {
     devotion.append(element('p', '把經文讀進生活', 'eyebrow'),
       element('h2', entry.devotional.title),
       element('p', entry.devotional.subtitle, 'devotional-subtitle'));
+    const devotionReadings = element('section', '', 'devotional-readings');
+    devotionReadings.append(element('h3', '完整經課'));
+    for (const reading of entry.readings) devotionReadings.append(renderReading(reading));
+    devotion.append(devotionReadings);
     for (const text of entry.devotional.paragraphs) devotion.append(element('p', text));
     const sources = element('details', '', 'section-sources');
     sources.append(element('summary', '經文、圖片與研究來源'));

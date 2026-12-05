@@ -236,7 +236,12 @@ function renderSection(entry) {
   }
   return panel;
 }
+let readingModeHandler;
+let sectionObserver;
 function render(entry) {
+  if (readingModeHandler) window.removeEventListener('hashchange', readingModeHandler);
+  sectionObserver?.disconnect();
+  if (imageDialog?.open) imageDialog.close();
   const article = element('article', '', 'daily-article');
   const readings = element('section', '', 'readings-section');
   readings.id = 'readings';
@@ -315,13 +320,14 @@ function render(entry) {
     studyLink.toggleAttribute('aria-current', !active);
     devotionLink.toggleAttribute('aria-current', active);
   }
-  window.addEventListener('hashchange', setReadingMode);
+  readingModeHandler = setReadingMode;
+  window.addEventListener('hashchange', readingModeHandler);
   setReadingMode();
   daily.replaceChildren(song(entry.opening, '安靜 · 泰澤短誦', 'daily-opening'),
     header, modeNav, devotion, navigation, article, song(entry.closing, '回應 · 詩歌', 'daily-end'));
   revealSection(location.hash.slice(1))?.scrollIntoView();
   if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
+    sectionObserver = new IntersectionObserver(entries => {
       for (const item of entries) if (item.isIntersecting) {
         for (const link of navigation.querySelectorAll('a')) {
           if (link.hash === '#' + item.target.id) link.setAttribute('aria-current', 'location');
@@ -329,7 +335,7 @@ function render(entry) {
         }
       }
     }, {rootMargin:'-10% 0px -55% 0px', threshold:0});
-    for (const section of article.children) if (section.id) observer.observe(section);
+    for (const section of article.children) if (section.id) sectionObserver.observe(section);
   }
 }
 function revealSection(id) {
@@ -337,27 +343,71 @@ function revealSection(id) {
   if (anchor instanceof HTMLDetailsElement) anchor.open = true;
   return anchor;
 }
-async function load() {
+// Fresh network requests on launch and on returning to the foreground.
+let currentContent = null;
+let refreshInProgress = false;
+let wasHidden = document.visibilityState === 'hidden';
+function freshUrl(path) {
+  const url = new URL(path, location.href);
+  url.searchParams.set('_fresh', String(Date.now()));
+  return url;
+}
+async function checkSiteBuild() {
   try {
-    const response = await fetch('./daily.json', {cache:'no-store'});
+    const response = await fetch(freshUrl('./index.html'), {cache:'no-store'});
+    if (!response.ok) return false;
+    const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const latest = page.querySelector('meta[name="site-build"]')?.content;
+    const installed = document.querySelector('meta[name="site-build"]')?.content;
+    if (!latest || latest === installed) return false;
+    const url = new URL(location.href);
+    // Do not loop if the hosting edge has not yet deployed all files.
+    if (url.searchParams.get('_build') === latest) return false;
+    url.searchParams.set('_build', latest);
+    url.searchParams.set('_fresh', String(Date.now()));
+    location.replace(url.href);
+    return true;
+  } catch { return false; }
+}
+function updateDateNotice(entry) {
+  daily.querySelector('.date-notice')?.remove();
+  const today = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Hong_Kong'}).format();
+  if (entry.date !== today) daily.prepend(element('p','以下是最近刊登的研讀。今日篇章尚未上載。','reading-source date-notice'));
+}
+async function load() {
+  if (refreshInProgress || document.visibilityState === 'hidden') return;
+  refreshInProgress = true;
+  try {
+    if (await checkSiteBuild()) return;
+    const response = await fetch(freshUrl('./daily.json'), {cache:'no-store'});
     if (response.ok) {
-      const entry = await response.json();
-      render(entry);
-      const today = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Hong_Kong'}).format();
-      if (entry.date !== today) daily.prepend(element('p','以下是最近刊登的研讀。今日篇章尚未上載。','reading-source date-notice'));
+      const content = await response.text();
+      const entry = JSON.parse(content);
+      if (content !== currentContent) {
+        render(entry);
+        currentContent = content;
+      }
+      updateDateNotice(entry);
       return;
     }
     if (response.status !== 404) throw Error('daily API unavailable');
+    if (currentContent !== null) return;
     daily.replaceChildren(element('h1','每日經課深度研究'), element('p','今日的研讀尚未上載。'),
       external('先閱讀今日經文','https://lectionary.library.vanderbilt.edu/daily-readings/'));
   } catch {
-    daily.replaceChildren(element('h1','每日經課深度研究'), element('p','暫時載入不到研讀，請稍後重新整理。'),
+    // Keep the last successfully loaded article if a resumed app is offline.
+    if (currentContent === null) daily.replaceChildren(element('h1','每日經課深度研究'), element('p','暫時載入不到研讀，請稍後重新整理。'),
       external('先閱讀今日經文','https://lectionary.library.vanderbilt.edu/daily-readings/'));
-  }
+  } finally { refreshInProgress = false; }
 }
 const hash = location.hash;
 if (hash === '#history' || hash === '#compare' || hash.startsWith('#event-')) location.replace('./explore.html' + hash);
 else {
   window.addEventListener('hashchange', () => revealSection(location.hash.slice(1)));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') wasHidden = true;
+    else if (wasHidden) { wasHidden = false; load(); }
+  });
+  window.addEventListener('pageshow', event => { if (event.persisted) load(); });
   load();
 }

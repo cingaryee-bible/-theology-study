@@ -143,8 +143,7 @@ function paragraphCard(text, id) {
   card.append(element('p', body));
   return card;
 }
-function contextCard(card, paragraph) {
-  const item = element('div', '', 'artifact-card');
+function artifactFigure(card) {
   const figure = element('figure');
   const zoom = element('button', '', 'artifact-image');
   zoom.type = 'button';
@@ -170,6 +169,11 @@ function contextCard(card, paragraph) {
     caption.prepend(element('p', '圖片暫未載入，可按來源連結查看。', 'image-error'));
   }, {once:true});
   figure.append(zoom, caption);
+  return figure;
+}
+function contextCard(card, paragraph) {
+  const item = element('div', '', 'artifact-card');
+  const figure = artifactFigure(card);
   const copy = element('div', '', 'artifact-copy');
   copy.append(element('p', card.era + ' · ' + card.place, 'artifact-meta'),
     element('h3', card.title), element('p', card.observe, 'artifact-observe'));
@@ -265,7 +269,7 @@ function render(entry) {
   modeNav.setAttribute('aria-label', '閱讀方式');
   const studyLink = element('a', '逐項研讀'); studyLink.href = '#readings';
   const devotionLink = element('a', '整合靈修'); devotionLink.href = '#devotional';
-  modeNav.append(studyLink, devotionLink);
+  modeNav.append(devotionLink, studyLink);
   const devotion = element('article', '', 'devotional-article');
   devotion.id = 'devotional'; devotion.tabIndex = -1;
   if (entry.devotional?.paragraphs?.length) {
@@ -276,7 +280,23 @@ function render(entry) {
     devotionReadings.append(element('h3', '完整經課'));
     for (const reading of entry.readings) devotionReadings.append(renderReading(reading));
     devotion.append(devotionReadings);
-    for (const text of entry.devotional.paragraphs) devotion.append(element('p', text));
+    // Refer to the existing historical-cultural cards, without copying image data.
+    const cards = entry.sections.find(s => s.id === 'context')?.cards ?? [];
+    const placements = Array.isArray(entry.devotional.images) ? entry.devotional.images : [];
+    const usedCards = new Set();
+    entry.devotional.paragraphs.forEach((text, index) => {
+      devotion.append(element('p', text));
+      for (const placement of placements) {
+        if (!placement || placement.afterParagraph !== index ||
+            !Number.isInteger(placement.cardIndex) || usedCards.has(placement.cardIndex)) continue;
+        const card = cards[placement.cardIndex];
+        if (!card?.image) continue;
+        usedCards.add(placement.cardIndex);
+        const inline = element('div', '', 'artifact-card devotional-artifact');
+        inline.append(artifactFigure(card));
+        devotion.append(inline);
+      }
+    });
     const sources = element('details', '', 'section-sources');
     sources.append(element('summary', '經文、圖片與研究來源'));
     const list = element('ul', '', 'links');
@@ -290,7 +310,7 @@ function render(entry) {
     sources.append(list); devotion.append(sources);
   } else devotion.append(element('h2', '整合靈修'), element('p', '這篇研讀的整合靈修尚未刊登，可先閱讀逐項研讀。'));
   function setReadingMode() {
-    const active = location.hash === '#devotional';
+    const active = location.hash === '#devotional' || (!location.hash && !!entry.devotional?.paragraphs?.length);
     devotion.hidden = !active; article.hidden = active; navigation.hidden = active;
     studyLink.toggleAttribute('aria-current', !active);
     devotionLink.toggleAttribute('aria-current', active);
@@ -298,7 +318,7 @@ function render(entry) {
   window.addEventListener('hashchange', setReadingMode);
   setReadingMode();
   daily.replaceChildren(song(entry.opening, '安靜 · 泰澤短誦', 'daily-opening'),
-    header, modeNav, navigation, article, devotion, song(entry.closing, '回應 · 詩歌', 'daily-end'));
+    header, modeNav, devotion, navigation, article, song(entry.closing, '回應 · 詩歌', 'daily-end'));
   revealSection(location.hash.slice(1))?.scrollIntoView();
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {

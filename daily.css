@@ -161,3 +161,11 @@ body:has(.daily){--paper:#f7f8f5;--card:#fff;--line:#dce3dc;--muted:#526157;back
 .devotional-article>p{margin-bottom:1.6em}
 .devotional-article>p:last-of-type{padding:22px;background:#edf3e9;border-radius:12px}
 @media(max-width:600px){.devotional-article{padding:24px 20px}.reading-modes{width:100%}.reading-modes a{flex:1;text-align:center;padding-inline:14px}}
+
+/* Inline historical imagery within the continuous devotional article. */
+.devotional-artifact.artifact-card{display:block;max-width:540px;margin:0 auto 1.65em;background:#fff;grid-column:auto}
+.devotional-artifact .artifact-image{padding:12px}
+.devotional-artifact .artifact-image img{width:100%;height:auto;max-height:340px;object-fit:contain}
+.devotional-artifact figcaption{padding:12px 16px;line-height:1.65;background:#fafaf8}
+.devotional-artifact figcaption p{margin:5px 0}
+@media(max-width:600px){.devotional-artifact .artifact-image img{max-height:280px}.devotional-artifact.artifact-card{margin-bottom:1.4em}}

@@ -93,22 +93,49 @@ function browse(mode,book){
 function figure([file,alt,type,credit,url,prompt,cc]){
  return `<figure class="artifact"><a class="art" href="./study/${file}" target="_blank" rel="noopener" aria-label="開啟大圖"><img width="${file==='abraham.jpg'?960:file==='tablet.jpg'?500:513}" height="${file==='abraham.jpg'?704:file==='tablet.jpg'?1131:646}" src="./study/${file}" alt="${alt}"></a><figcaption><b>${type}</b><p>${prompt}</p>${external(url,credit)} ${cc?external(cc,'授權條款'):''}</figcaption></figure>`
 }
-function read(l){
- const [song,credit,id,why]=l.song,idx=lessons.indexOf(l),prev=lessons[idx-1],next=lessons[idx+1];
- main.innerHTML=`<article><div class="intro"><span class="over">DAY ${pad(l.id)}　 /　${l.kind}　·　${l.name}</span>
- <h1>${l.title}</h1><p>${l.lead}</p><small>約 ${l.minutes} 分鐘，包含讀經、靜默、禱告與詩歌</small></div>
- <div class="readings"><strong>先讀經文</strong><div class="pills">${l.readings.map(bible).join('')}</div><small>香港聖經公會 · 和合本修訂版（上帝版）　按章開啟，請按以上節數閱讀。</small><p>${l.observe}</p></div>
- ${l.sections.map(([h,...ps],i)=>'<section><h2>'+h+'</h2>'+paras(ps)+'</section>'+(i===0?figure(l.image):'')).join('')}
- ${l.outline?`<section class="chart"><h2>全卷四個轉折</h2><p class="hint">按人物分段，交接的章節會重疊。展開每段，帶着一個線索往下讀。</p>${l.outline.map(([range,label,line])=>'<details class="unit"><summary>'+range+'　'+label+'</summary><p>'+line+'</p></details>').join('')}<p>${external(l.atlas[1],'對照地圖 · '+l.atlas[0])}</p><small>${l.atlas[2]}</small></section>`:''}
- <section class="words"><h2>原文細讀</h2>${l.words.map(([word,trans,meaning,v,note])=>`<div class="word"><b lang="he" dir="rtl">${word}</b><i>${trans}</i><h3>${meaning}　<small>${v}</small></h3>${paras([note])}</div>`).join('')}</section>
- <section><h2>${l.study[0]}</h2>${paras(l.study.slice(1))}</section>
- ${l.kind==='書卷導論'?`
+function prose([title,...body]){
+ return `<section><h2>${title}</h2>${paras(body)}</section>`;
+}
+function wordNotes(l){
+ const [first]=l.words;
+ const lang=/[\u0590-\u05FF]/.test(first[0])?'he':'grc';
+ return `<section class="words"><h2>${l.guide?'從原文認出全書的線索':'原文細讀'}</h2>${l.words.map(([word,trans,meaning,v,...notes])=>`<div class="word"><b lang="${lang}" dir="auto">${word}</b><i>${trans}</i><h3>${meaning}　<small>${v}</small></h3>${paras(notes)}</div>`).join('')}</section>`;
+}
+function introduction(l){
+ const g=l.guide;
+ return `<p class="hint">今天先認識這卷書，文中的經節可留待日後逐段研讀。</p>
+ ${prose(g.opening)}
+ ${prose(g.names)}
+ ${prose(g.authorship)}
+ ${prose(g.audience)}
+ ${prose(g.setting)}
+ ${l.atlas?`<div class="readings"><strong>${external(l.atlas[1],'對照地圖 · '+l.atlas[0])}</strong><p>${l.atlas[2]}</p></div>`:''}
+ ${figure(l.image)}
+ <section class="chart"><h2>全卷閱讀地圖</h2><p class="hint">${g.outlineNote}</p>
+ ${l.outline.map(([range,label,line])=>'<details class="unit"><summary>'+range+'　'+label+'</summary><p>'+line+'</p></details>').join('')}</section>
+ ${wordNotes(l)}
+ ${prose(g.themes)}
+ ${prose(g.cautions)}
+ <section><h2>帶着問題出發</h2><p>選一條你想追問的問題，留待往後閱讀時慢慢探索。</p>
+ <ol>${g.explore.map(q=>'<li>'+q+'</li>').join('')}</ol></section>
  <section class="reflection"><span class="over">讀前預備</span><h2>${l.devotion[0]}</h2>${paras([...l.devotion.slice(1), ...l.questions, l.action])}</section>
- <section class="pray"><h2>讀經前的禱告</h2><p>${l.prayer}</p></section>`:`
+ <section class="pray"><h2>讀經前的禱告</h2><p>${l.prayer}</p></section>`;
+}
+function passage(l){
+ return ` <div class="readings"><strong>先讀經文</strong><div class="pills">${l.readings.map(bible).join('')}</div><small>香港聖經公會 · 和合本修訂版（上帝版）　按章開啟，請按以上節數閱讀。</small><p>${l.observe}</p></div>
+ ${l.sections.map(([h,...ps],i)=>'<section><h2>'+h+'</h2>'+paras(ps)+'</section>'+(i===0?figure(l.image):'')).join('')}
+ ${wordNotes(l)}
+ ${prose(l.study)}
  <section class="reflection"><span class="over">整合靈修</span><h2>${l.devotion[0]}</h2>${paras(l.devotion.slice(1))}</section>
  <section><h2>留一點時間默想</h2><ol>${l.questions.map(q=>'<li>'+q+'</li>').join('')}</ol></section>
  <section class="pray"><h2>回應禱告</h2><p>${l.prayer}</p></section>
- <section><h2>今日實踐</h2><p>${l.action}</p></section>`}
+ <section><h2>今日實踐</h2><p>${l.action}</p></section>`;
+}
+function read(l){
+ const [song,credit,id,why]=l.song,idx=lessons.indexOf(l),prev=lessons[idx-1],next=lessons[idx+1];
+ main.innerHTML=`<article><div class="intro"><span class="over">DAY ${pad(l.id)}　 /　${l.kind}　·　${l.name}</span>
+ <h1>${l.title}</h1><p>${l.lead}</p><small>約 ${l.minutes} 分鐘，${l.kind==='書卷導論'?'包含導讀、靜默、禱告與詩歌':'包含讀經、靜默、禱告與詩歌'}</small></div>
+ ${l.kind==='書卷導論'?introduction(l):passage(l)}
  <section class="music"><span class="over">回應詩歌</span><h2>${song}</h2><small>${credit}</small><p>${why}</p>
  <div id="player"><button class="play" data-play="${id}">在這裏播放</button> ${external('https://www.youtube.com/watch?v='+id,'前往 YouTube')}</div></section>
  <details class="sources"><summary>註釋、參考資料與延伸閱讀</summary><ol>${l.sources.map(([s,url],i)=>'<li id="ref-'+(i+1)+'" tabindex="-1">'+external(url,s)+'</li>').join('')}</ol><strong>延伸閱讀　${bible(l.further)}</strong><p>${l.further[2]}</p></details>
@@ -140,7 +167,7 @@ function restore(p){
 }
 function remember(){
  if(!current||restoring)return;
- state.places[current.id]=capture();save()
+ state.places[current.id]={...capture(),revision:current.revision||1};save()
 }
 function meter(){
  const range=document.documentElement.scrollHeight-innerHeight;
@@ -154,7 +181,10 @@ function route(){
  $('#position').textContent=current?'Day '+pad(current.id):'閱讀設定';
  if(current){state.last=current.id;save();read(current)}else indexView();
  main.focus({preventScroll:true});scrollTo(0,0);
- if(current&&!done(current))restore(state.places[current.id]);
+ if(current&&!done(current)){
+  const place=state.places[current.id];
+  if((place?.revision||1)===(current.revision||1))restore(place);
+ }
  meter();restoring=false;
 }
 history.scrollRestoration='manual';

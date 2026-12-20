@@ -22,14 +22,32 @@ for(const [,range,parts] of genesis){
 assert.equal(next,total+1);
 export function checkLesson(l){
  const ok=(s,label)=>assert(typeof s==='string'&&s.trim().length>0,l.id+' / '+label);
- for(const k of ['kind','title','name','lead','observe','prayer','action'])ok(l[k],k);
+ for(const k of ['kind','title','name','lead','prayer','action'])ok(l[k],k);
  assert(l.minutes>=20&&l.minutes<=30);
  const introduction=l.kind==='書卷導論';
- assert(l.devotion.length>=(introduction?2:3)&&l.study.length>1&&l.sections.length>0);
+ assert(l.devotion.length>=(introduction?2:3));
+ l.devotion.forEach(s=>ok(s,'devotion'));
  assert(l.questions.length>=(introduction?1:2)&&l.questions.every(q=>q.trim()));
- assert(l.readings.length&&l.readings.every(([label,path])=>label&&/^[A-Z0-9]{3}\/\d+$/.test(path)));
+ if(introduction){
+  // Opening guides prepare a first reading. Keep passage assignments and recaps out.
+  assert(!l.readings?.length && !l.observe && !l.coverage?.length && !l.study && !l.sections);
+  assert.equal(l.questions.length,1);
+  const g=l.guide;
+  for(const field of ['opening','names','authorship','audience','setting','themes','cautions']){
+   assert(Array.isArray(g[field])&&g[field].length>1,field);
+   g[field].forEach(s=>ok(s,field));
+  }
+  ok(g.outlineNote,'outlineNote');
+  assert(g.explore.length>=2&&g.explore.every(q=>q.endsWith('？')));
+  assert(l.outline.length>0&&l.outline.every(r=>r.length===3&&r.every(s=>s.trim())));
+  if(l.atlas)assert(l.atlas.length===3&&new URL(l.atlas[1]).protocol==='https:');
+ }else{
+  ok(l.observe,'observe');
+  assert(l.study.length>1&&l.sections.length>0);
+  assert(l.readings.length&&l.readings.every(([label,path])=>label&&/^[A-Z0-9]{3}\/\d+$/.test(path)));
+ }
  assert(l.words.length>=1&&l.words.length<=2);
- for(const w of l.words){assert.equal(w.length,5);w.forEach(s=>ok(s,'original'))}
+ for(const w of l.words){assert(w.length>=5);w.forEach(s=>ok(s,'original'))}
  assert.equal(l.song.length,4);l.song.forEach(s=>ok(s,'song'));assert(/^[\w-]{11}$/.test(l.song[2]));
  assert(l.sources.length&&l.sources.every(([s,url])=>s&&new URL(url).protocol==='https:'));
  const used=new Set([...JSON.stringify(l).matchAll(/\[(\d+)\]/g)].map(m=>Number(m[1])));
@@ -39,6 +57,11 @@ export function checkLesson(l){
  assert(books.find(b=>b.name===l.book));
  if(l.kind==='逐段研讀')assert(l.coverage?.length);
 }
+const first=lessons[0];
+assert.equal(first.kind,'書卷導論');
+assert(!/棺木|骸骨|必定眷顧|把未走完的路/.test(JSON.stringify(first)));
+assert.throws(()=>checkLesson({...first,readings:[['創世記 1','GEN/1']]}));
+assert.throws(()=>checkLesson({...first,guide:{...first.guide,explore:[]}}));
 const songs=new Set();
 for(const [i,l] of lessons.entries()){
  checkLesson(l);assert.equal(l.id,i+1);assert(!songs.has(l.song[2]));songs.add(l.song[2]);

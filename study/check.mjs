@@ -49,10 +49,14 @@ for(const [i,l] of lessons.entries()){
 }
 console.log('66 books · 1189 chapters · Genesis',num,'readings ending at 50:26 ·',total,'verses ·',lessons.length*5,'missing-content tests passed');
 
+const entry=await readFile(new URL('../study.html',import.meta.url),'utf8');
+const release=entry.match(/name="study-build" content="(\d+)"/)[1];
+for(const asset of ['study.js','study.css']) assert(entry.includes('./study/'+asset+'?v='+release));
 for(const file of ['index.html','daily.html','explore.html','corinth.html','bible-timeline.html','study.html']){
  const html=await readFile(new URL('../'+file,import.meta.url),'utf8');
  const nav=html.match(/<nav[^>]*aria-label="研究工具"[^>]*>([\s\S]*?)<\/nav>/)[1];
- assert.match(nav,/<a [^>]*>04 [^]*?<\/a>\s*<a href="\.\/study.html"[^>]*>05 /,file);
+ assert.match(nav,/<a [^>]*>04 [^]*?<\/a>\s*<a href="\.\/study\.html\?v=\d+"[^>]*>05 /,file);
+ assert(nav.includes('./study.html?v='+release),file);
  assert.equal(nav.match(/study\.html/g).length,1);
 }
 for(const file of ['../study.html','study.js','journey.webp','study.css',...lessons.map(l=>l.image[0])]){

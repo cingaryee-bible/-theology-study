@@ -1,5 +1,7 @@
-import {lessons} from './lessons.js?v=20261221-prep';
-import {eras,genesis,sizes} from './route.js';
+const release = new URL(import.meta.url).search;
+const [{lessons},{eras,genesis,sizes},{watchRelease}]=await Promise.all([
+ import('./lessons.js'+release), import('./route.js'+release), import('./refresh.js'+release)
+]);
 const $=s=>document.querySelector(s), main=$('main');
 const books=eras.flatMap((e,idx)=>e.books.map(b=>({...b,era:idx})));
 const key='theology.study.v1';
@@ -160,3 +162,5 @@ addEventListener('hashchange',route);
 addEventListener('scroll',()=>{meter();clearTimeout(timer);timer=setTimeout(remember,180)},{passive:true});
 addEventListener('pagehide',remember);document.addEventListener('visibilitychange',()=>{if(document.hidden)remember()});
 route();
+
+watchRelease({win:window,doc:document,fetchPage:window.fetch.bind(window),beforeReload:remember});

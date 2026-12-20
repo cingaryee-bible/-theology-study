@@ -50,6 +50,20 @@ function journey(){
  <details class="phase" ${i===0?'open':''}><summary><span>${pad(i+1)}</span><div>${e.title}<small>${e.focus}</small></div></summary><div class="phasebody">
  <div class="pills">${e.books.map(b=>'<button data-book="'+b.name+'">'+b.name+'</button>').join('')}</div><p>專題　${e.topics}</p></div></details>`).join('');
 }
+function groups(items,active){
+ if(items.length<12)return items.map(listing).join('');
+ const focus=active||items.find(l=>!done(l))||items[0];
+ const grouped=new Map();
+ for(const item of items){
+  const label=item.book==='創世記'?genesis[item.unit??0][0]:item.book;
+  if(!grouped.has(label))grouped.set(label,[]);
+  grouped.get(label).push(item);
+ }
+ return Array.from(grouped,([title,group])=>{
+  const count=group.filter(done).length;
+  return `<details class="unit chapters" ${group.includes(focus)?'open':''}><summary><span>Day ${pad(group[0].id)}–${pad(group.at(-1).id)}　${title}</span> <small>${count===group.length?'✓ ':''}${count} / ${group.length}</small></summary>${group.map(listing).join('')}</details>`;
+ }).join('')
+}
 function plan(){
  let ch=1,start=1;
  return genesis.map(([title,range,parts],i)=>{
@@ -60,7 +74,9 @@ function plan(){
  const l=lessons.find(x=>x.name==='創世記 '+label);
  return '<li>'+(l?'<a href="'+href(l)+'">'+label+'　'+name+'</a>':label+'　'+name)+'</li>';
  }).join('');
- return `<details class="unit" ${i===0?'open':''}><summary>${title}　<small>${range}</small></summary><ul>${items}<li class="muted">${i===genesis.length-1?'全卷總結與反思':'整合研讀 · '+title}</li></ul></details>`;
+ const special=lessons.filter(x=>x.book==='創世記'&&x.kind!=='逐段研讀'&&(x.unit??0)===i);
+ const links=k=>special.filter(x=>['整合研讀','書卷總結'].includes(x.kind)===k).map(x=>'<li><a href="'+href(x)+'">Day '+pad(x.id)+'　'+x.kind+' · '+x.title+'</a></li>').join('');
+ return `<details class="unit" ${i===0?'open':''}><summary>${title}　<small>${range}</small></summary><ul>${links(false)}${items}${links(true)}</ul></details>`;
  }).join('');
 }
 function indexView(){
@@ -69,11 +85,12 @@ function indexView(){
  main.innerHTML=`<section class="cover"><div><span class="over">${era.title}　/　${l.book}</span><h1>全本聖經深度研讀</h1>
  <p><b>Day ${pad(l.id)}</b>　${l.name}<br>${l.title}</p><a class="primary" href="${href(l)}">${!next?'重溫研讀':last?'繼續研讀':'開始研讀'}</a></div><img src="./study/journey.webp" width="1942" height="809" alt="三色貓坐在書旁，遙望晨光中的河谷與古城。AI 情境插畫"></section>
  <div class="dash"><section><h2>我的進度</h2>${progress()}</section>
- <section><h2>已發布研讀 <small>${lessons.length} 篇</small></h2>${lessons.map(listing).join('')}</section></div>
+ <section><h2>已發布研讀 <small>${lessons.length} 篇</small></h2>${groups(lessons,l)}</section></div>
  <section class="browse"><h2>探索研讀</h2><div class="tabs"><button data-mode="eras">救贖歷史之旅</button><button data-mode="books">66 卷目錄</button><button data-mode="find">自由探索</button></div><div id="results"></div></section>
- <p class="credit">封面為 AI 情境插畫。研讀內的館藏照片與藝術作品另附來源。</p>`;
+ <p class="credit">封面為 AI 情境插畫。研讀內的館藏照片與藝術作品另附來源。古物用作文化對照，不代表經文事件的實物。</p>`;
  browse('eras')
 }
+const lastInBook=items=>items.find(x=>x.id===state.last&&!done(x));
 function browse(mode,book){
  document.querySelectorAll('[data-mode]').forEach(b=>b.ariaPressed=String(b.dataset.mode===mode));
  const r=$('#results');
@@ -83,7 +100,7 @@ function browse(mode,book){
  const select=$('#book');select.value=book||'創世記';
  select.onchange=()=>{
  const b=books.find(b=>b.name===select.value),e=eras[b.era],available=lessons.filter(l=>l.book===b.name);
- $('#outline').innerHTML=`<h3>${b.name} · ${b.chapters} 章</h3><p>${e.title}　/　${e.focus}</p>${available.length?available.map(listing).join(''):'<p class="hint">這卷書已列入大綱，研讀文章尚未發布。</p>'}${b.name==='創世記'?'<h3>全卷分段大綱</h3><p class="hint">以下按經文連續排列。只有附連結的段落已發布，另設導論、專題及整合研讀。</p>'+plan():''}`;
+ $('#outline').innerHTML=`<h3>${b.name} · ${b.chapters} 章</h3><p>${e.title}　/　${e.focus}</p>${available.length?groups(available,lastInBook(available)):'<p class="hint">這卷書已列入大綱，研讀文章尚未發布。</p>'}${b.name==='創世記'?'<h3>全卷分段大綱</h3><p class="hint">以下按經文連續排列。全卷 50 章已發布，連同導論、專題、整合研讀及總結共 95 篇。</p>'+plan():''}`;
  };select.onchange()
  }else{
  r.innerHTML='<label for="query">搜尋已發布的研讀</label><input type="search" id="query" placeholder="書卷、人物、原文或主題"><div class="pills">'+['書卷導論','歷史文化','希伯來文','約瑟','安息','光'].map(s=>'<button data-search="'+s+'">'+s+'</button>').join('')+'</div><div id="hits" aria-live="polite"></div>';
@@ -91,6 +108,7 @@ function browse(mode,book){
  }
 }
 function figure([file,alt,type,credit,url,prompt,cc]){
+ if(file.startsWith('https://'))return `<figure class="artifact collection"><a class="art" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="查看館藏大圖 · ${alt}"><img src="${file}" width="600" height="460" decoding="async" referrerpolicy="no-referrer" alt="${alt}"></a><figcaption><b>${type}</b><p>${prompt}</p>${external(url,credit)}<small>古物供文化比較，並非故事現場的實物。</small></figcaption></figure>`;
  return `<figure class="artifact"><a class="art" href="./study/${file}" target="_blank" rel="noopener" aria-label="開啟大圖"><img width="${file==='abraham.jpg'?960:file==='tablet.jpg'?500:513}" height="${file==='abraham.jpg'?704:file==='tablet.jpg'?1131:646}" src="./study/${file}" alt="${alt}"></a><figcaption><b>${type}</b><p>${prompt}</p>${external(url,credit)} ${cc?external(cc,'授權條款'):''}</figcaption></figure>`
 }
 function prose([title,...body]){
@@ -122,15 +140,24 @@ function introduction(l){
  <section class="pray"><h2>讀經前的禱告</h2><p>${l.prayer}</p></section>`;
 }
 function passage(l){
- return ` <div class="readings"><strong>先讀經文</strong><div class="pills">${l.readings.map(bible).join('')}</div><small>香港聖經公會 · 和合本修訂版（上帝版）　按章開啟，請按以上節數閱讀。</small><p>${l.observe}</p></div>
+ return ` <div class="readings"><strong>先讀經文</strong><div class="pills">${l.readings.map(bible).join('')}</div><small>香港聖經公會 · 和合本修訂版（上帝版）　按章開啟，請按以上節數閱讀。</small><p>${l.observe}</p>${l.trail?'<div class="trail">'+l.trail.map(t=>'<span>'+t+'</span>').join('')+'</div>':''}</div>
  ${l.sections.map(([h,...ps],i)=>'<section><h2>'+h+'</h2>'+paras(ps)+'</section>'+(i===0?figure(l.image):'')).join('')}
  ${wordNotes(l)}
  ${prose(l.study)}
+ ${l.parallel?`<section class="compareText"><span class="over">經文對讀</span><h2>${bible(l.parallel)}</h2><p>${l.parallel[2]}</p></section>`:''}
  <section class="reflection"><span class="over">整合靈修</span><h2>${l.devotion[0]}</h2>${paras(l.devotion.slice(1))}</section>
  <section><h2>留一點時間默想</h2><ol>${l.questions.map(q=>'<li>'+q+'</li>').join('')}</ol></section>
  <section class="pray"><h2>回應禱告</h2><p>${l.prayer}</p></section>
  <section><h2>今日實踐</h2><p>${l.action}</p></section>`;
 }
+main.addEventListener('error',e=>{
+ const image=e.target;
+ if(image.matches?.('.collection img')){
+  const panel=image.closest('figure');
+  panel.classList.add('captionOnly');
+  panel.querySelector('.art').hidden=true;
+ }
+},true);
 function read(l){
  const [song,credit,id,why]=l.song,idx=lessons.indexOf(l),prev=lessons[idx-1],next=lessons[idx+1];
  main.innerHTML=`<article><div class="intro"><span class="over">DAY ${pad(l.id)}　 /　${l.kind}　·　${l.name}</span>
@@ -138,7 +165,8 @@ function read(l){
  ${l.kind==='書卷導論'?introduction(l):passage(l)}
  <section class="music"><span class="over">回應詩歌</span><h2>${song}</h2><small>${credit}</small><p>${why}</p>
  <div id="player"><button class="play" data-play="${id}">在這裏播放</button> ${external('https://www.youtube.com/watch?v='+id,'前往 YouTube')}</div></section>
- <details class="sources"><summary>註釋、參考資料與延伸閱讀</summary><ol>${l.sources.map(([s,url],i)=>'<li id="ref-'+(i+1)+'" tabindex="-1">'+external(url,s)+'</li>').join('')}</ol><strong>延伸閱讀　${bible(l.further)}</strong><p>${l.further[2]}</p></details>
+ ${l.parallel?`<section class="extraRead"><strong>延伸閱讀　${bible(l.further)}</strong><p>${l.further[2]}</p></section>`:''}
+ <details class="sources"><summary>${l.parallel?'註釋與參考資料':'註釋、參考資料與延伸閱讀'}</summary><ol>${l.sources.map(([s,url],i)=>'<li id="ref-'+(i+1)+'" tabindex="-1">'+external(url,s)+'</li>').join('')}</ol>${l.parallel?'':'<strong>延伸閱讀　'+bible(l.further)+'</strong><p>'+l.further[2]+'</p>'}</details>
  <div class="end"><button class="primary" id="complete"></button><p id="message" role="status"></p>
  <div class="pager">${prev?'<a href="'+href(prev)+'">上一篇 · Day '+pad(prev.id)+'</a>':''}<a href="#home">研讀首頁</a>${next?'<a href="'+href(next)+'">下一篇 · Day '+pad(next.id)+'</a>':''}</div></div></article>`;
  const show=()=>{$('#complete').textContent=done(l)?'✓ 已完成 · 取消標記':'標記為已完成';$('#complete').ariaPressed=String(done(l));$('#message').textContent=done(l)?(next?'已記錄這篇研讀。':'已完成這篇研讀，目前已到最新一篇。'):''};

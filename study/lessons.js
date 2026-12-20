@@ -144,3 +144,7 @@ export const lessons = [
  further:['詩篇 104:19–23','PSA/104','日落以後，誰開始活動？到日出時，又輪到誰工作？']
 }
 ];
+
+// Use the same cache revision as the reader and the original three readings.
+const {continuation} = await import('./genesis.js'+new URL(import.meta.url).search);
+lessons.push(...continuation);

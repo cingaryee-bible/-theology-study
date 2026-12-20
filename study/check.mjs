@@ -82,9 +82,44 @@ for(const file of ['index.html','daily.html','explore.html','corinth.html','bibl
  assert(nav.includes('./study.html?v='+release),file);
  assert.equal(nav.match(/study\.html/g).length,1);
 }
-for(const file of ['../study.html','study.js','journey.webp','study.css',...lessons.map(l=>l.image[0])]){
+for(const file of ['../study.html','study.js','journey.webp','study.css','genesis.js',...lessons.map(l=>l.image[0]).filter(f=>!f.startsWith('https://'))]){
  const data=await readFile(new URL(file,import.meta.url));
  assert(data.length>0);
  if(/html|js$/.test(file)) assert(!/(?:href|src)="\//.test(data.toString()),file);
 }
 console.log('All six entry points put 05 directly after 04. Study resources use project-relative URLs.');
+
+const volume=lessons.filter(l=>l.book==='創世記');
+assert.equal(volume.length,95);
+assert.equal(volume.at(-1).kind,'書卷總結');
+assert.equal(volume.filter(l=>l.kind==='歷史文化專題').length,2);
+const expected=genesis.flatMap(([,,row],unit)=>row.split('|').map(part=>[unit,part.split(' ')[1]]));
+let pointer=0;
+const verses=[];
+for(const l of volume){
+ if(l.id>3){
+  const [word,trans,meaning,verse]=l.words[0];
+  assert(/^[\u05b0-\u05ea ]+$/.test(word)&&trans&&meaning,l.id+' Hebrew');
+  assert.equal(l.trail.length,3);
+  for(const [label,key] of [...l.readings,l.parallel,l.further]){
+   assert(label.includes(key.split('/')[1]+':'),l.id+' '+label);
+  }
+  if(l.image[0].startsWith('https://')){
+   assert.equal(new URL(l.image[0]).host,'collectionapi.metmuseum.org');
+   assert(l.image[0].includes('/'+l.image[4].split('/').at(-1)+'/'));
+  }
+ }
+ if(l.kind!=='逐段研讀'){assert(!l.coverage);continue}
+ const end=l.coverage.at(-1);
+ assert.deepEqual([l.unit??0,end[0]+':'+end[2]],expected[pointer++]);
+ for(const [ch,start,end,total]of l.coverage){
+  assert.equal(total,sizes[ch-1]);assert(start<=end);
+  assert(l.readings.some(([label,key])=>key==='GEN/'+ch&&label.endsWith(ch+':'+start+(start===end?'':'–'+end))));
+  for(let v=start;v<=end;v++)verses.push(ch+':'+v);
+ }
+ const [c,v]=l.words[0][3].split(' ').at(-1).split(':').map(Number);
+ assert(l.coverage.some(([chapter,a,b])=>chapter===c&&a<=v&&b>=v),'word outside reading '+l.id);
+}
+assert.equal(pointer,82);
+assert.deepEqual(verses,sizes.flatMap((n,c)=>Array.from({length:n},(_,v)=>(c+1)+':'+(v+1))));
+console.log('Checked published coverage for Genesis 1:1–50:26; every verse exactly once.');

@@ -1,4 +1,4 @@
-import {lessons} from './lessons.js';
+import {lessons} from './lessons.js?v=20261221-prep';
 import {eras,genesis,sizes} from './route.js';
 const $=s=>document.querySelector(s), main=$('main');
 const books=eras.flatMap((e,idx)=>e.books.map(b=>({...b,era:idx})));
@@ -100,10 +100,13 @@ function read(l){
  ${l.outline?`<section class="chart"><h2>全卷四個轉折</h2><p class="hint">按人物分段，交接的章節會重疊。展開每段，帶着一個線索往下讀。</p>${l.outline.map(([range,label,line])=>'<details class="unit"><summary>'+range+'　'+label+'</summary><p>'+line+'</p></details>').join('')}<p>${external(l.atlas[1],'對照地圖 · '+l.atlas[0])}</p><small>${l.atlas[2]}</small></section>`:''}
  <section class="words"><h2>原文細讀</h2>${l.words.map(([word,trans,meaning,v,note])=>`<div class="word"><b lang="he" dir="rtl">${word}</b><i>${trans}</i><h3>${meaning}　<small>${v}</small></h3>${paras([note])}</div>`).join('')}</section>
  <section><h2>${l.study[0]}</h2>${paras(l.study.slice(1))}</section>
+ ${l.kind==='書卷導論'?`
+ <section class="reflection"><span class="over">讀前預備</span><h2>${l.devotion[0]}</h2>${paras([...l.devotion.slice(1), ...l.questions, l.action])}</section>
+ <section class="pray"><h2>讀經前的禱告</h2><p>${l.prayer}</p></section>`:`
  <section class="reflection"><span class="over">整合靈修</span><h2>${l.devotion[0]}</h2>${paras(l.devotion.slice(1))}</section>
  <section><h2>留一點時間默想</h2><ol>${l.questions.map(q=>'<li>'+q+'</li>').join('')}</ol></section>
  <section class="pray"><h2>回應禱告</h2><p>${l.prayer}</p></section>
- <section><h2>今日實踐</h2><p>${l.action}</p></section>
+ <section><h2>今日實踐</h2><p>${l.action}</p></section>`}
  <section class="music"><span class="over">回應詩歌</span><h2>${song}</h2><small>${credit}</small><p>${why}</p>
  <div id="player"><button class="play" data-play="${id}">在這裏播放</button> ${external('https://www.youtube.com/watch?v='+id,'前往 YouTube')}</div></section>
  <details class="sources"><summary>註釋、參考資料與延伸閱讀</summary><ol>${l.sources.map(([s,url],i)=>'<li id="ref-'+(i+1)+'" tabindex="-1">'+external(url,s)+'</li>').join('')}</ol><strong>延伸閱讀　${bible(l.further)}</strong><p>${l.further[2]}</p></details>

@@ -24,8 +24,9 @@ export function checkLesson(l){
  const ok=(s,label)=>assert(typeof s==='string'&&s.trim().length>0,l.id+' / '+label);
  for(const k of ['kind','title','name','lead','observe','prayer','action'])ok(l[k],k);
  assert(l.minutes>=20&&l.minutes<=30);
- assert(l.devotion.length>=3&&l.study.length>1&&l.sections.length>0);
- assert(l.questions.length>=2&&l.questions.every(q=>q.trim()));
+ const introduction=l.kind==='書卷導論';
+ assert(l.devotion.length>=(introduction?2:3)&&l.study.length>1&&l.sections.length>0);
+ assert(l.questions.length>=(introduction?1:2)&&l.questions.every(q=>q.trim()));
  assert(l.readings.length&&l.readings.every(([label,path])=>label&&/^[A-Z0-9]{3}\/\d+$/.test(path)));
  assert(l.words.length>=1&&l.words.length<=2);
  for(const w of l.words){assert.equal(w.length,5);w.forEach(s=>ok(s,'original'))}

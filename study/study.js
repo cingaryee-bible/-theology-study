@@ -9,6 +9,7 @@ const warn=()=>$('#warning').hidden=false;
 const state={done:[],places:{},font:0,dark:false,last:0};
 try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{warn()}
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(state))}catch{warn()}};
+const stamp=name=>`<svg class="stamp ${name}" aria-hidden="true" focusable="false"><use href="#${name}"/></svg>`;
 const pad=n=>String(n).padStart(2,'0');
 const done=l=>state.done.includes(l.id);
 const external=(url,name)=>'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+name+'</a>';
@@ -29,7 +30,7 @@ function setSize(n){
 $('#night').onclick=()=>{state.dark=!state.dark;theme();save()};
 $('#more').onclick=()=>setSize(1);$('#less').onclick=()=>setSize(-1);
 theme();
-const listing=(l,focus)=>`<a class="entry" href="${href(l)}"${l===focus?' aria-current="step"':''}><span class="day">DAY <b>${pad(l.id)}</b></span><span><small>${l.kind}　·　${l.name}</small><strong>${l.title}</strong></span><span class="length">${done(l)?'✓ 已完成':l.minutes+' 分鐘'}</span></a>`;
+const listing=(l,focus)=>`<a class="entry" href="${href(l)}"${l===focus?' aria-current="step"':''}><span class="day">${l===focus?stamp("face"):""}DAY <b>${pad(l.id)}</b></span><span><small>${l.kind}　·　${l.name}</small><strong>${l.title}</strong></span><span class="length">${done(l)?'✓ 已完成':l.minutes+' 分鐘'}</span></a>`;
 function progress(){
  const portions=new Map();
  for(const l of lessons.filter(done))for(const [ch,start,end,count] of l.coverage||[]){
@@ -83,14 +84,14 @@ function indexView(){
  const last=lessons.find(l=>l.id===state.last),next=last&&!done(last)?last:lessons.find(l=>!done(l)),l=next||last||lessons[0];
  const era=eras[books.find(b=>b.name===l.book).era];
  main.innerHTML=`<section class="cover">
- <div class="volume"><span class="over">${era.title}　/　${l.book}</span><h1>全本聖經深度研讀</h1></div>
+ <div class="volume"><span class="over">${era.title}　/　${l.book}</span><h1>全本聖經<wbr><span>深度研讀</span></h1>${stamp("reading-cat")}</div>
  <div class="resume"><div class="selection"><span class="day">Day <b>${pad(l.id)}</b></span>
  <div><span>${l.name}</span><strong>${l.title}</strong></div></div>
  <div class="actions"><a class="primary" href="${href(l)}">${!next?'重溫研讀':last?'繼續研讀':'開始研讀'}<span aria-hidden="true">→</span></a>
- <button id="to-contents">研讀目錄<span aria-hidden="true">↓</span></button></div></div></section>
- <div class="dash"><section><h2>我的進度</h2>${progress()}</section>
- <section><h2 id="contents" tabindex="-1">研讀目錄 <small>已發布 ${lessons.length} 篇</small></h2>${groups(lessons,l)}</section></div>
- <section class="browse"><h2>探索研讀</h2><div class="tabs"><button data-mode="eras">救贖歷史之旅</button><button data-mode="books">66 卷目錄</button><button data-mode="find">自由探索</button></div><div id="results"></div></section>
+ <button id="to-contents">${stamp("books")}研讀目錄</button></div></div></section>
+ <div class="dash"><section class="tracker"><h2>${stamp("paw")}我的進度</h2>${progress()}</section>
+ <section><h2 id="contents" tabindex="-1">${stamp("books")}研讀目錄 <small>已發布 ${lessons.length} 篇</small></h2>${groups(lessons,l)}</section></div>
+ <section class="browse"><h2>${stamp("compass")}探索研讀</h2><div class="tabs"><button data-mode="eras">救贖歷史之旅</button><button data-mode="books">66 卷目錄</button><button data-mode="find">自由探索</button></div><div id="results"></div></section>
  <p class="credit">研讀內的館藏照片與藝術作品另附來源。古物用作文化對照，不代表經文事件的實物。</p>`;
  $('#to-contents').onclick=()=>{const heading=$('#contents');heading.focus({preventScroll:true});heading.scrollIntoView()};
  browse('eras')
@@ -122,7 +123,7 @@ function prose([title,...body]){
 function wordNotes(l){
  const [first]=l.words;
  const lang=/[\u0590-\u05FF]/.test(first[0])?'he':'grc';
- return `<section class="words"><h2>${l.guide?'從原文認出全書的線索':'原文細讀'}</h2>${l.words.map(([word,trans,meaning,v,...notes])=>`<div class="word"><b lang="${lang}" dir="auto">${word}</b><i>${trans}</i><h3>${meaning}　<small>${v}</small></h3>${paras(notes)}</div>`).join('')}</section>`;
+ return `<section class="words"><h2>${stamp("pencil")}${l.guide?'從原文認出全書的線索':'原文細讀'}</h2>${l.words.map(([word,trans,meaning,v,...notes])=>`<div class="word"><b lang="${lang}" dir="auto">${word}</b><i>${trans}</i><h3>${meaning}　<small>${v}</small></h3>${paras(notes)}</div>`).join('')}</section>`;
 }
 function introduction(l){
  const g=l.guide;
@@ -141,18 +142,18 @@ function introduction(l){
  ${prose(g.cautions)}
  <section><h2>帶着問題出發</h2><p>選一條你想追問的問題，留待往後閱讀時慢慢探索。</p>
  <ol>${g.explore.map(q=>'<li>'+q+'</li>').join('')}</ol></section>
- <section class="reflection"><span class="over">讀前預備</span><h2>${l.devotion[0]}</h2>${paras([...l.devotion.slice(1), ...l.questions, l.action])}</section>
- <section class="pray"><h2>讀經前的禱告</h2><p>${l.prayer}</p></section>`;
+ <section class="reflection"><span class="over">${stamp("paw")}讀前預備</span><h2>${l.devotion[0]}</h2>${paras([...l.devotion.slice(1), ...l.questions, l.action])}</section>
+ <section class="pray">${stamp("quiet")}<h2>讀經前的禱告</h2><p>${l.prayer}</p></section>`;
 }
 function passage(l){
- return ` <div class="readings"><strong>先讀經文</strong><div class="pills">${l.readings.map(bible).join('')}</div><small>香港聖經公會 · 和合本修訂版（上帝版）　按章開啟，請按以上節數閱讀。</small><p>${l.observe}</p>${l.trail?'<div class="trail">'+l.trail.map(t=>'<span>'+t+'</span>').join('')+'</div>':''}</div>
+ return ` <div class="readings"><strong>${stamp("books")}先讀經文</strong><div class="pills">${l.readings.map(bible).join('')}</div><small>香港聖經公會 · 和合本修訂版（上帝版）　按章開啟，請按以上節數閱讀。</small><p>${l.observe}</p>${l.trail?'<div class="trail">'+l.trail.map(t=>'<span>'+t+'</span>').join('')+'</div>':''}</div>
  ${l.sections.map(([h,...ps],i)=>'<section><h2>'+h+'</h2>'+paras(ps)+'</section>'+(i===0?figure(l.image):'')).join('')}
  ${wordNotes(l)}
  ${prose(l.study)}
  ${l.parallel?`<section class="compareText"><span class="over">經文對讀</span><h2>${bible(l.parallel)}</h2><p>${l.parallel[2]}</p></section>`:''}
- <section class="reflection"><span class="over">整合靈修</span><h2>${l.devotion[0]}</h2>${paras(l.devotion.slice(1))}</section>
+ <section class="reflection"><span class="over">${stamp("paw")}整合靈修</span><h2>${l.devotion[0]}</h2>${paras(l.devotion.slice(1))}</section>
  <section><h2>留一點時間默想</h2><ol>${l.questions.map(q=>'<li>'+q+'</li>').join('')}</ol></section>
- <section class="pray"><h2>回應禱告</h2><p>${l.prayer}</p></section>
+ <section class="pray">${stamp("quiet")}<h2>回應禱告</h2><p>${l.prayer}</p></section>
  <section><h2>今日實踐</h2><p>${l.action}</p></section>`;
 }
 main.addEventListener('error',e=>{
@@ -165,7 +166,7 @@ main.addEventListener('error',e=>{
 },true);
 function read(l){
  const [song,credit,id,why]=l.song,idx=lessons.indexOf(l),prev=lessons[idx-1],next=lessons[idx+1];
- main.innerHTML=`<article><div class="intro"><span class="over">DAY ${pad(l.id)}　 /　${l.kind}　·　${l.name}</span>
+ main.innerHTML=`<article><div class="intro"><span class="over">${stamp("reading-cat")}<span>DAY ${pad(l.id)}　 /　${l.kind}　·　${l.name}</span></span>
  <h1>${l.title}</h1><p>${l.lead}</p><small>約 ${l.minutes} 分鐘，${l.kind==='書卷導論'?'包含導讀、靜默、禱告與詩歌':'包含讀經、靜默、禱告與詩歌'}</small></div>
  ${l.kind==='書卷導論'?introduction(l):passage(l)}
  <section class="music"><span class="over">回應詩歌</span><h2>${song}</h2><small>${credit}</small><p>${why}</p>

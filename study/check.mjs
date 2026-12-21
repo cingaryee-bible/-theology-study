@@ -82,9 +82,10 @@ for(const file of ['index.html','daily.html','explore.html','corinth.html','bibl
  assert(nav.includes('./study.html?v='+release),file);
  assert.equal(nav.match(/study\.html/g).length,1);
 }
-for(const file of ['../study.html','study.js','journey.webp','study.css','genesis.js',...lessons.map(l=>l.image[0]).filter(f=>!f.startsWith('https://'))]){
+for(const file of ['../study.html','study.js','study.css','genesis.js',...lessons.map(l=>l.image[0]).filter(f=>!f.startsWith('https://'))]){
  const data=await readFile(new URL(file,import.meta.url));
  assert(data.length>0);
+ assert(!data.includes('journey.webp'),file);
  if(/html|js$/.test(file)) assert(!/(?:href|src)="\//.test(data.toString()),file);
 }
 console.log('All six entry points put 05 directly after 04. Study resources use project-relative URLs.');

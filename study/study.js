@@ -29,7 +29,7 @@ function setSize(n){
 $('#night').onclick=()=>{state.dark=!state.dark;theme();save()};
 $('#more').onclick=()=>setSize(1);$('#less').onclick=()=>setSize(-1);
 theme();
-const listing=l=>`<a class="entry" href="${href(l)}"><span class="day">DAY <b>${pad(l.id)}</b></span><span><small>${l.kind}　·　${l.name}</small><strong>${l.title}</strong></span><span class="length">${done(l)?'✓ 已完成':l.minutes+' 分鐘'}</span></a>`;
+const listing=(l,focus)=>`<a class="entry" href="${href(l)}"${l===focus?' aria-current="step"':''}><span class="day">DAY <b>${pad(l.id)}</b></span><span><small>${l.kind}　·　${l.name}</small><strong>${l.title}</strong></span><span class="length">${done(l)?'✓ 已完成':l.minutes+' 分鐘'}</span></a>`;
 function progress(){
  const portions=new Map();
  for(const l of lessons.filter(done))for(const [ch,start,end,count] of l.coverage||[]){
@@ -40,8 +40,8 @@ function progress(){
  const total=books.reduce((sum,b)=>sum+b.chapters,0);
  const full=books.filter(b=>Array.from({length:b.chapters},(_,j)=>portions.get(b.name+':'+(j+1))).every(p=>p&&p.verses.size===p.count)).length;
  const ratio=Array.from(portions.values()).reduce((n,p)=>n+p.verses.size/p.count,0)/total*100;
- const pct=ratio===0?'0':ratio<.01?'小於 0.01':ratio.toFixed(2);
- return `<div class="stats"><div><b>${lessons.filter(done).length}</b> 篇完成</div><div><b>${full}</b> / 66 卷</div><div>全本進度 <b>${pct}%</b></div></div>
+ const pct=ratio===0?'0':ratio<.01?'&lt;0.01':ratio.toFixed(2);
+ return `<div class="stats"><div><b>${lessons.filter(done).length}</b>已完成篇數</div><div><b>${full} <span>/ 66</span></b>已讀完書卷</div><div><b>${pct}%</b>全本進度</div></div>
  <progress aria-label="全本經文進度" max="100" value="${ratio}"></progress>
  <details class="how"><summary>進度怎樣計算？</summary>按 1,189 章計算，逐段研讀按每章讀完的節數比例累加。導論、專題及整合日只計入篇數。進度只保存在這部裝置的瀏覽器，清除網站資料會一併清除進度。</details>`;
 }
@@ -51,7 +51,7 @@ function journey(){
  <div class="pills">${e.books.map(b=>'<button data-book="'+b.name+'">'+b.name+'</button>').join('')}</div><p>專題　${e.topics}</p></div></details>`).join('');
 }
 function groups(items,active){
- if(items.length<12)return items.map(listing).join('');
+ if(items.length<12)return items.map(l=>listing(l,active)).join('');
  const focus=active||items.find(l=>!done(l))||items[0];
  const grouped=new Map();
  for(const item of items){
@@ -61,7 +61,7 @@ function groups(items,active){
  }
  return Array.from(grouped,([title,group])=>{
   const count=group.filter(done).length;
-  return `<details class="unit chapters" ${group.includes(focus)?'open':''}><summary><span>Day ${pad(group[0].id)}–${pad(group.at(-1).id)}　${title}</span> <small>${count===group.length?'✓ ':''}${count} / ${group.length}</small></summary>${group.map(listing).join('')}</details>`;
+  return `<details class="unit chapters" ${group.includes(focus)?'open':''}><summary><span><em>Day ${pad(group[0].id)}–${pad(group.at(-1).id)}</em>${title}</span><small>${count===group.length?'✓ ':''}${count} / ${group.length}</small></summary>${group.map(l=>listing(l,focus)).join('')}</details>`;
  }).join('')
 }
 function plan(){
@@ -82,12 +82,17 @@ function plan(){
 function indexView(){
  const last=lessons.find(l=>l.id===state.last),next=last&&!done(last)?last:lessons.find(l=>!done(l)),l=next||last||lessons[0];
  const era=eras[books.find(b=>b.name===l.book).era];
- main.innerHTML=`<section class="cover"><div><span class="over">${era.title}　/　${l.book}</span><h1>全本聖經深度研讀</h1>
- <p><b>Day ${pad(l.id)}</b>　${l.name}<br>${l.title}</p><a class="primary" href="${href(l)}">${!next?'重溫研讀':last?'繼續研讀':'開始研讀'}</a></div><img src="./study/journey.webp" width="1942" height="809" alt="三色貓坐在書旁，遙望晨光中的河谷與古城。AI 情境插畫"></section>
+ main.innerHTML=`<section class="cover">
+ <div class="volume"><span class="over">${era.title}　/　${l.book}</span><h1>全本聖經深度研讀</h1></div>
+ <div class="resume"><div class="selection"><span class="day">Day <b>${pad(l.id)}</b></span>
+ <div><span>${l.name}</span><strong>${l.title}</strong></div></div>
+ <div class="actions"><a class="primary" href="${href(l)}">${!next?'重溫研讀':last?'繼續研讀':'開始研讀'}<span aria-hidden="true">→</span></a>
+ <button id="to-contents">研讀目錄<span aria-hidden="true">↓</span></button></div></div></section>
  <div class="dash"><section><h2>我的進度</h2>${progress()}</section>
- <section><h2>已發布研讀 <small>${lessons.length} 篇</small></h2>${groups(lessons,l)}</section></div>
+ <section><h2 id="contents" tabindex="-1">研讀目錄 <small>已發布 ${lessons.length} 篇</small></h2>${groups(lessons,l)}</section></div>
  <section class="browse"><h2>探索研讀</h2><div class="tabs"><button data-mode="eras">救贖歷史之旅</button><button data-mode="books">66 卷目錄</button><button data-mode="find">自由探索</button></div><div id="results"></div></section>
- <p class="credit">封面為 AI 情境插畫。研讀內的館藏照片與藝術作品另附來源。古物用作文化對照，不代表經文事件的實物。</p>`;
+ <p class="credit">研讀內的館藏照片與藝術作品另附來源。古物用作文化對照，不代表經文事件的實物。</p>`;
+ $('#to-contents').onclick=()=>{const heading=$('#contents');heading.focus({preventScroll:true});heading.scrollIntoView()};
  browse('eras')
 }
 const lastInBook=items=>items.find(x=>x.id===state.last&&!done(x));

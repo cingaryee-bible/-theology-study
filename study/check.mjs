@@ -73,14 +73,19 @@ for(const [i,l] of lessons.entries()){
 console.log('66 books · 1189 chapters · Genesis',num,'readings ending at 50:26 ·',total,'verses ·',lessons.length*5,'missing-content tests passed');
 
 const entry=await readFile(new URL('../study.html',import.meta.url),'utf8');
-const release=entry.match(/name="study-build" content="(\d+)"/)[1];
-for(const asset of ['study.js','study.css']) assert(entry.includes('./study/'+asset+'?v='+release));
-for(const file of ['index.html','daily.html','explore.html','corinth.html','bible-timeline.html','study.html']){
+assert(entry.includes('<meta http-equiv="refresh" content="0; url=https://study.cingaryee.com/">'));
+assert(entry.includes('href="https://study.cingaryee.com/"'));
+for(const file of ['index.html','daily.html','explore.html','corinth.html','bible-timeline.html']){
  const html=await readFile(new URL('../'+file,import.meta.url),'utf8');
  const nav=html.match(/<nav[^>]*aria-label="研究工具"[^>]*>([\s\S]*?)<\/nav>/)[1];
- assert.match(nav,/<a [^>]*>04 [^]*?<\/a>\s*<a href="\.\/study\.html\?v=\d+"[^>]*>05 /,file);
- assert(nav.includes('./study.html?v='+release),file);
- assert.equal(nav.match(/study\.html/g).length,1);
+ assert.doesNotMatch(html,/study\.html|>05\s|全本聖經深度研讀/,file);
+ const links=Array.from(nav.matchAll(/<a href="([^"]+)"/g),m=>m[1]);
+ const expected=file==='bible-timeline.html'
+  ? ['./','bible-timeline.html','explore.html#history','corinth.html#history']
+  : ['index.html','daily.html'].includes(file)
+  ? ['./','./explore.html#compare','./explore.html#history']
+  : ['./','#compare','#history'];
+ assert.deepEqual(links,expected,file);
 }
 for(const file of ['../study.html','study.js','study.css','genesis.js',...lessons.map(l=>l.image[0]).filter(f=>!f.startsWith('https://'))]){
  const data=await readFile(new URL(file,import.meta.url));
@@ -88,7 +93,7 @@ for(const file of ['../study.html','study.js','study.css','genesis.js',...lesson
  assert(!data.includes('journey.webp'),file);
  if(/html|js$/.test(file)) assert(!/(?:href|src)="\//.test(data.toString()),file);
 }
-console.log('All six entry points put 05 directly after 04. Study resources use project-relative URLs.');
+console.log('Checked five menus and the old study redirect. Study resources use project-relative URLs.');
 
 const volume=lessons.filter(l=>l.book==='創世記');
 assert.equal(volume.length,95);

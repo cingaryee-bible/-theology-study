@@ -52,6 +52,7 @@ function sectionIcon(id) {
 function youtubeVideoId(link) {
   let url;
   try { url = new URL(link); } catch { return null; }
+  if (!['https:', 'http:'].includes(url.protocol)) return null;
   const [, route, segment] = url.pathname.split('/');
   let id;
   if (url.hostname === 'youtu.be') id = route;
@@ -77,9 +78,15 @@ function song(data, label, className) {
     player.allow = 'encrypted-media; picture-in-picture; fullscreen';
     player.allowFullscreen = true;
     player.src = 'https://www.youtube-nocookie.com/embed/' + id + '?playsinline=1';
-    media.append(player);
+    const watch = 'https://www.youtube.com/watch?v=' + id;
+    media.append(player, external('在 YouTube 開啟', watch, 'listen'));
+  } else {
+    // Older entries may provide a publisher's page instead of a video.
+    if (/^https:\/\//i.test(data.url)) {
+      media.append(external('查看詩歌資料', data.url, 'listen'));
+    }
+    media.append(element('p', '暫未有可在站內播放的影片。', 'song-note'));
   }
-  media.append(external('在 YouTube 開啟', data.url, 'listen'));
   section.append(copy, media);
   return section;
 }
